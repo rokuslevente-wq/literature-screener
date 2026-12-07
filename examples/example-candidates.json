@@ -1,0 +1,53 @@
+{
+  "format": "literature-screener/1",
+  "project": {
+    "title": "Example: LLM-based report checking",
+    "description": "Fictional candidates that show the file format. Replace them with your own.",
+    "relevanceScale": "9-10: directly on topic · 7-8: basis of a design decision · 5-6: useful background · 1-4: marginal"
+  },
+  "sections": [
+    { "id": "core", "title": "1. Report checking" },
+    { "id": "background", "title": "2. Background", "description": "Methods from neighbouring fields." }
+  ],
+  "candidates": [
+    {
+      "section": "core",
+      "recommendation": "core",
+      "title": "Example: Checking technical reports with retrieval-augmented language models",
+      "authors": ["Jane Doe", "John Roe"],
+      "year": 2025,
+      "venue": "Example Journal of Software Quality",
+      "doi": "",
+      "url": "https://example.org/report-checking",
+      "summary": "Fictional entry. A language model checks a report against retrieved standards and cites its evidence.",
+      "abstract": "",
+      "keywords": ["retrieval-augmented generation", "quality assurance"],
+      "relevance": 9,
+      "relevanceNote": "Same task as the thesis, different document type."
+    },
+    {
+      "section": "core",
+      "recommendation": "consider",
+      "title": "Example: Can language models score vulnerabilities from text descriptions?",
+      "authors": ["Ann Smith"],
+      "year": 2024,
+      "venue": "Proceedings of an Example Conference",
+      "type": "inproceedings",
+      "summary": "Fictional entry. Compares model-derived severity vectors with expert ones.",
+      "relevance": 7,
+      "relevanceNote": "Basis of one checking step."
+    },
+    {
+      "section": "background",
+      "recommendation": "exclude",
+      "title": "Example: Automating offensive security testing with agents",
+      "authors": ["Bob Lee"],
+      "year": 2023,
+      "venue": "Example Preprint Server",
+      "summary": "Fictional entry. Out of scope: generates attacks instead of checking reports.",
+      "relevance": 3,
+      "relevanceNote": "Offensive automation, excluded by the scope."
+    }
+  ],
+  "decisions": {}
+}

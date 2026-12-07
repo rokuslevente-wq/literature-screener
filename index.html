@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Literature Screener</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1d2330; --muted: #5b6475; --line: #e3e7ee; --card: #ffffff;
+    --accent: #1f5fa8; --tag-bg: #eef3fa; --warn-bg: #fff4e5; --warn-fg: #8a4b00;
+    --yes: #1e7a3c; --yes-bg: #e6f4ea; --maybe: #8a5a00; --maybe-bg: #fff4d6;
+    --no: #8a2c2c; --no-bg: #f8e6e6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171d; --fg: #e6e9ef; --muted: #9aa3b2; --line: #2a303b; --card: #181c23;
+      --accent: #7fb2ea; --tag-bg: #1d2735; --warn-bg: #3a2a12; --warn-fg: #f2c07a;
+      --yes: #7fd49a; --yes-bg: #17301f; --maybe: #f2c07a; --maybe-bg: #33280f;
+      --no: #f0a0a0; --no-bg: #3a1b1b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--fg); margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.12rem; margin: 28px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+  a { color: var(--accent); }
+  .lead { color: var(--muted); margin: 0 0 12px; white-space: pre-line; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .bar input[type=search] { flex: 1 1 220px; }
+  input, select, textarea, button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+  input, select { padding: 7px 9px; }
+  button { padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .summary { color: var(--muted); font-size: .9rem; }
+  .msg { min-height: 1.4em; color: var(--muted); font-size: .9rem; margin: 4px 0; }
+  .msg.err { color: var(--no); }
+  details.settings { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; margin: 10px 0; }
+  details.settings summary { cursor: pointer; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 160px 1fr; gap: 8px 12px; margin: 10px 0; align-items: start; }
+  .grid textarea { width: 100%; min-height: 60px; padding: 7px 9px; }
+  .grid input { width: 100%; }
+  #drop { border: 2px dashed var(--line); border-radius: 12px; padding: 28px; text-align: center; color: var(--muted); margin: 16px 0; }
+  #drop.over { border-color: var(--accent); color: var(--fg); }
+  ul.items { list-style: none; padding: 0; margin: 0; }
+  li.item { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+  li.item.d-include { border-left: 4px solid var(--yes); }
+  li.item.d-maybe { border-left: 4px solid var(--maybe); }
+  li.item.d-exclude { border-left: 4px solid var(--no); opacity: .85; }
+  .title { font-weight: 600; }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; margin-right: 6px; background: var(--tag-bg); color: var(--accent); vertical-align: 1px; }
+  .tag.core { background: var(--yes-bg); color: var(--yes); }
+  .tag.consider { background: var(--maybe-bg); color: var(--maybe); }
+  .tag.exclude { background: var(--no-bg); color: var(--no); }
+  .meta { color: var(--muted); font-size: .9rem; margin: 2px 0 6px; }
+  .sum { margin: 6px 0; }
+  details.abs summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+  .score { font-size: .9rem; margin: 6px 0; }
+  .badge { display: inline-block; font-weight: 600; padding: 1px 8px; border-radius: 6px; background: var(--tag-bg); margin-right: 6px; }
+  .links a { margin-right: 12px; font-size: .9rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; margin-top: 8px; }
+  .actions button.on.include { background: var(--yes-bg); color: var(--yes); border-color: var(--yes); }
+  .actions button.on.maybe { background: var(--maybe-bg); color: var(--maybe); border-color: var(--maybe); }
+  .actions button.on.exclude { background: var(--no-bg); color: var(--no); border-color: var(--no); }
+  .actions textarea { flex: 1 1 260px; min-height: 34px; padding: 6px 8px; font-size: .9rem; resize: vertical; }
+  .empty { color: var(--muted); padding: 12px 0; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 40px; border-top: 1px solid var(--line); padding-top: 12px; }
+  kbd { font-size: .8rem; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="projTitle">Literature Screener</h1>
+  <p class="lead" id="projDesc">Screen literature candidates: load your search results, decide include / maybe / exclude, and export the result.</p>
+
+  <div class="bar">
+    <label for="projectSel" class="summary">Project</label>
+    <select id="projectSel" aria-label="Project"></select>
+    <button type="button" id="newProject">New project</button>
+    <button type="button" id="deleteProject">Delete project</button>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary>Project settings</summary>
+    <div class="grid">
+      <label for="setTitle">Title</label><input id="setTitle" type="text">
+      <label for="setDesc">Description / scope</label><textarea id="setDesc"></textarea>
+      <label for="setScale">Relevance scale</label><textarea id="setScale" placeholder="e.g. 9-10: directly on topic, 7-8: basis of a design decision, 5-6: useful background, 1-4: marginal"></textarea>
+    </div>
+    <p class="lead" id="scaleView"></p>
+  </details>
+
+  <div class="bar">
+    <button type="button" class="primary" id="loadBtn">Load candidates…</button>
+    <input type="file" id="fileInput" multiple accept=".json,.bib,.bibtex,.ris,.csv,.tsv,.txt,application/json,text/csv" hidden>
+    <select id="exportSel" aria-label="Export">
+      <option value="">Export…</option>
+      <option value="project">Project with decisions (JSON)</option>
+      <option value="decisions">Decisions only (JSON)</option>
+      <option value="bib-include">Included (BibTeX)</option>
+      <option value="bib-maybe">Included + maybe (BibTeX)</option>
+      <option value="csv">All candidates (CSV)</option>
+    </select>
+    <button type="button" id="exampleBtn">Load example</button>
+  </div>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="Filter by title, author, venue, keyword…" aria-label="Filter">
+    <select id="view" aria-label="Show">
+      <option value="todo">To screen</option>
+      <option value="all">All</option>
+      <option value="include">Included</option>
+      <option value="maybe">Maybe</option>
+      <option value="exclude">Excluded</option>
+    </select>
+    <select id="rec" aria-label="Recommendation">
+      <option value="">Any recommendation</option>
+      <option value="core">Core</option>
+      <option value="consider">Consider</option>
+      <option value="exclude">Exclude</option>
+      <option value="none">No recommendation</option>
+    </select>
+    <select id="sort" aria-label="Sort">
+      <option value="order">Section order</option>
+      <option value="relevance">Relevance (high first)</option>
+      <option value="year">Year (newest first)</option>
+      <option value="title">Title (A-Z)</option>
+    </select>
+  </div>
+  <div class="summary" id="summary"></div>
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+  <div id="drop">
+    Drop files here, or use <strong>Load candidates…</strong><br>
+    JSON (this tool's format), BibTeX (.bib, e.g. Zotero), RIS (.ris), CSV/TSV (IEEE Xplore, Scopus, Web of Science or any CSV with a <em>Title</em> column).<br>
+    A decisions file exported from this tool can be loaded the same way.
+  </div>
+
+  <div id="list"></div>
+
+  <footer>
+    Everything runs in your browser. Files are read locally, nothing is uploaded; projects and decisions are kept in this browser's local storage until you delete them, so export a project file as a backup.
+    Shortcuts on a focused card: <kbd>1</kbd> include, <kbd>2</kbd> maybe, <kbd>3</kbd> exclude, <kbd>0</kbd> clear.
+    Literature Screener, MIT License.
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ==== PURE-BEGIN (no DOM access; tested with Node) ====
+const FORMAT = "literature-screener/1";
+const DECISIONS_FORMAT = "literature-screener-decisions/1";
+const DECISIONS = ["include", "maybe", "exclude"];
+const RECS = ["core", "consider", "exclude"];
+
+function normDoi(s) {
+  if (!s) return "";
+  return String(s).trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, "").replace(/^doi:\s*/i, "").trim().toLowerCase();
+}
+function normTitle(s) {
+  return String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+function candidateId(c) {
+  if (c.id) return String(c.id);
+  const doi = normDoi(c.doi);
+  if (doi) return "doi:" + doi;
+  return "t:" + normTitle(c.title).slice(0, 120);
+}
+function parseYear(v) {
+  const m = String(v == null ? "" : v).match(/(1[5-9]\d\d|20\d\d|21\d\d)/);
+  return m ? Number(m[1]) : null;
+}
+function safeUrl(u) {
+  const s = String(u || "").trim();
+  return /^https?:\/\//i.test(s) ? s : "";
+}
+
+const ACCENTS = { "'": "\u0301", '"': "\u0308", "`": "\u0300", "^": "\u0302", "~": "\u0303", "=": "\u0304", ".": "\u0307", "H": "\u030B", "c": "\u0327", "v": "\u030C", "u": "\u0306", "k": "\u0328" };
+function latexToText(s) {
+  if (s == null) return "";
+  let t = String(s);
+  t = t.replace(/\\([`'^"~=.])\s*\{?\\?([A-Za-z])\}?/g, (m, a, ch) => ch + ACCENTS[a]);
+  t = t.replace(/\\([Hcvuk])\s*\{\\?([A-Za-z])\}/g, (m, a, ch) => ch + ACCENTS[a]);
+  t = t.replace(/\\([Hcvuk])\s+\\?([A-Za-z])/g, (m, a, ch) => ch + ACCENTS[a]);
+  t = t.replace(/\\ss\b\s*/g, "ß").replace(/\\(o|O)\b\s*/g, (m, o) => o === "o" ? "ø" : "Ø")
+       .replace(/\\(ae|AE|oe|OE|aa|AA|l|L)\b\s*/g, (m, x) => ({ ae: "æ", AE: "Æ", oe: "œ", OE: "Œ", aa: "å", AA: "Å", l: "ł", L: "Ł" })[x]);
+  t = t.replace(/\\([&%$#_{}])/g, "$1").replace(/---/g, "\u2014").replace(/--/g, "\u2013").replace(/~/g, " ");
+  t = t.replace(/\\(textit|textbf|emph|textsc|texttt|mathrm|url)\s*\{/g, "{");
+  t = t.replace(/[{}]/g, "").replace(/\\\\/g, " ").replace(/\s+/g, " ").trim();
+  return t.normalize("NFC");
+}
+function personName(a) {
+  // "Last, First" -> "First Last"; other forms are kept.
+  const s = String(a || "").trim();
+  const parts = s.split(",").map(x => x.trim()).filter(Boolean);
+  if (parts.length === 2) return parts[1] + " " + parts[0];
+  if (parts.length === 3) return parts[2] + " " + parts[0] + ", " + parts[1];
+  return s;
+}
+
+// ---- BibTeX ----
+function parseBibTeX(text) {
+  const out = [];
+  const s = String(text);
+  let i = 0;
+  const n = s.length;
+  while (i < n) {
+    const at = s.indexOf("@", i);
+    if (at < 0) break;
+    let j = at + 1;
+    while (j < n && /[A-Za-z]/.test(s[j])) j++;
+    const type = s.slice(at + 1, j).toLowerCase();
+    while (j < n && /\s/.test(s[j])) j++;
+    if (!type || (s[j] !== "{" && s[j] !== "(")) { i = at + 1; continue; }
+    const close = s[j] === "{" ? "}" : ")";
+    j++;
+    if (type === "comment" || type === "preamble" || type === "string") {
+      let depth = 1;
+      while (j < n && depth > 0) { if (s[j] === "{" || s[j] === "(") depth++; else if (s[j] === "}" || s[j] === ")") depth--; j++; }
+      i = j; continue;
+    }
+    const comma = s.indexOf(",", j);
+    if (comma < 0) break;
+    const key = s.slice(j, comma).trim();
+    j = comma + 1;
+    const fields = {};
+    while (j < n) {
+      while (j < n && /[\s,]/.test(s[j])) j++;
+      if (s[j] === close || j >= n) { j++; break; }
+      let k = j;
+      while (k < n && /[^\s=,}]/.test(s[k])) k++;
+      const name = s.slice(j, k).toLowerCase();
+      while (k < n && /\s/.test(s[k])) k++;
+      if (s[k] !== "=") { j = k + 1; continue; }
+      k++;
+      let value = "";
+      for (;;) {
+        while (k < n && /\s/.test(s[k])) k++;
+        if (s[k] === "{") {
+          let depth = 1, m = k + 1;
+          while (m < n && depth > 0) { if (s[m] === "\\") { m += 2; continue; } if (s[m] === "{") depth++; else if (s[m] === "}") depth--; m++; }
+          value += s.slice(k + 1, m - 1); k = m;
+        } else if (s[k] === '"') {
+          let depth = 0, m = k + 1;
+          while (m < n && !(s[m] === '"' && depth === 0)) { if (s[m] === "\\") { m += 2; continue; } if (s[m] === "{") depth++; else if (s[m] === "}") depth--; m++; }
+          value += s.slice(k + 1, m); k = m + 1;
+        } else {
+          let m = k;
+          while (m < n && /[^\s,#}]/.test(s[m])) m++;
+          value += s.slice(k, m); k = m;
+        }
+        while (k < n && /\s/.test(s[k])) k++;
+        if (s[k] === "#") { k++; continue; }
+        break;
+      }
+      if (name) fields[name] = value;
+      j = k;
+    }
+    out.push({ type, key, fields });
+    i = j;
+  }
+  return out;
+}
+function bibToCandidate(e) {
+  const f = e.fields;
+  const g = k => latexToText(f[k] || "");
+  const authors = (f.author || f.editor || "").split(/\s+and\s+/i).map(a => personName(latexToText(a))).filter(Boolean);
+  const kw = g("keywords");
+  return {
+    title: g("title"),
+    authors,
+    year: parseYear(f.year || f.date),
+    venue: g("journaltitle") || g("journal") || g("booktitle") || g("publisher") || g("institution") || g("organization") || g("howpublished"),
+    doi: normDoi(f.doi),
+    url: safeUrl(f.url),
+    abstract: g("abstract"),
+    keywords: kw ? kw.split(/[;,]\s*/).filter(Boolean) : [],
+    type: e.type,
+    bibkey: e.key
+  };
+}
+
+// ---- RIS ----
+function parseRIS(text) {
+  const recs = [];
+  let cur = null;
+  for (const raw of String(text).split(/\r?\n/)) {
+    const m = raw.match(/^([A-Z][A-Z0-9])\s{1,2}-\s?(.*)$/);
+    if (!m) { if (cur && cur._last && raw.trim()) cur[cur._last][cur[cur._last].length - 1] += " " + raw.trim(); continue; }
+    const tag = m[1], val = m[2].trim();
+    if (tag === "TY") { cur = { _last: "TY", TY: [val] }; continue; }
+    if (!cur) continue;
+    if (tag === "ER") { delete cur._last; recs.push(cur); cur = null; continue; }
+    (cur[tag] = cur[tag] || []).push(val);
+    cur._last = tag;
+  }
+  if (cur) { delete cur._last; recs.push(cur); }
+  return recs;
+}
+function risToCandidate(r) {
+  const first = (...tags) => { for (const t of tags) if (r[t] && r[t][0]) return r[t][0]; return ""; };
+  const authors = [].concat(r.AU || [], r.A1 || []).map(personName);
+  return {
+    title: first("TI", "T1", "CT", "BT"),
+    authors,
+    year: parseYear(first("PY", "Y1", "DA")),
+    venue: first("T2", "JF", "JO", "JA", "J2", "BT", "PB"),
+    doi: normDoi(first("DO")),
+    url: safeUrl(first("UR")),
+    pdf: safeUrl(first("L1")),
+    abstract: first("AB", "N2"),
+    keywords: r.KW || [],
+    type: (first("TY") || "").toLowerCase()
+  };
+}
+
+// ---- CSV / TSV ----
+function parseDelimited(text) {
+  let s = String(text).replace(/^\uFEFF/, "");
+  const firstLine = s.split(/\r?\n/, 1)[0];
+  const count = ch => firstLine.split(ch).length - 1;
+  const delim = count("\t") > count(",") && count("\t") >= count(";") ? "\t" : (count(";") > count(",") ? ";" : ",");
+  const rows = [];
+  let row = [], field = "", q = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) {
+      if (c === '"') { if (s[i + 1] === '"') { field += '"'; i++; } else q = false; }
+      else field += c;
+    } else if (c === '"' && field === "") q = true;
+    else if (c === delim) { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && s[i + 1] === "\n") i++;
+      row.push(field); field = "";
+      if (row.some(x => x !== "")) rows.push(row);
+      row = [];
+    } else field += c;
+  }
+  row.push(field);
+  if (row.some(x => x !== "")) rows.push(row);
+  if (!rows.length) return [];
+  const head = rows[0].map(h => h.trim());
+  return rows.slice(1).map(r => { const o = {}; head.forEach((h, k) => { o[h] = (r[k] || "").trim(); }); return o; });
+}
+const CSV_MAP = {
+  title: ["title", "document title", "article title", "ti", "publication title of article"],
+  authors: ["authors", "author", "author full names", "au", "af"],
+  year: ["year", "publication year", "py", "pubyear", "date"],
+  venue: ["venue", "source title", "publication title", "journal", "so", "source", "conference name", "booktitle"],
+  doi: ["doi", "di"],
+  url: ["url", "link", "pdf link", "ur"],
+  abstract: ["abstract", "ab"],
+  keywords: ["keywords", "author keywords", "de", "index keywords", "ieee terms"],
+  summary: ["summary"],
+  relevance: ["relevance", "score"],
+  relevanceNote: ["relevance note", "relevancenote", "why"],
+  recommendation: ["recommendation", "status"],
+  section: ["section", "category", "group"],
+  note: ["note", "notes"],
+  decision: ["decision"]
+};
+function pickCol(row, names) {
+  const keys = Object.keys(row);
+  for (const nm of names) {
+    const k = keys.find(x => x.trim().toLowerCase() === nm);
+    if (k && row[k]) return row[k];
+  }
+  return "";
+}
+function csvToCandidate(row) {
+  const authorsRaw = pickCol(row, CSV_MAP.authors);
+  const authors = authorsRaw ? authorsRaw.split(/\s*;\s*/).filter(Boolean) : [];
+  const kw = pickCol(row, CSV_MAP.keywords);
+  const rel = parseFloat(pickCol(row, CSV_MAP.relevance));
+  return {
+    id: pickCol(row, ["id"]),
+    title: pickCol(row, CSV_MAP.title),
+    authors: (authors.length === 1 && /,.*,/.test(authors[0]) ? authors[0].split(/\s*,\s*/) : authors).map(personName),
+    year: parseYear(pickCol(row, CSV_MAP.year)),
+    venue: pickCol(row, CSV_MAP.venue),
+    doi: normDoi(pickCol(row, CSV_MAP.doi)),
+    url: safeUrl(pickCol(row, CSV_MAP.url)),
+    abstract: pickCol(row, CSV_MAP.abstract),
+    keywords: kw ? kw.split(/\s*;\s*/).filter(Boolean) : [],
+    summary: pickCol(row, CSV_MAP.summary),
+    relevance: isFinite(rel) ? rel : null,
+    relevanceNote: pickCol(row, CSV_MAP.relevanceNote),
+    recommendation: normRec(pickCol(row, CSV_MAP.recommendation)),
+    section: pickCol(row, CSV_MAP.section),
+    _decision: normDecision(pickCol(row, CSV_MAP.decision)),
+    _note: pickCol(row, CSV_MAP.note)
+  };
+}
+function normRec(v) {
+  const s = String(v || "").trim().toLowerCase();
+  if (!s) return "";
+  if (/^(core|main|recommended|key|primary)/.test(s)) return "core";
+  if (/^(consider|check|maybe|supporting|background|support)/.test(s)) return "consider";
+  if (/^(exclude|excluded|not recommended|reject)/.test(s)) return "exclude";
+  return "";
+}
+function normDecision(v) {
+  const s = String(v || "").trim().toLowerCase();
+  if (/^(include|included|yes|y|accept|accepted)$/.test(s)) return "include";
+  if (/^(maybe|unsure|m|\?)$/.test(s)) return "maybe";
+  if (/^(exclude|excluded|no|n|reject|rejected)$/.test(s)) return "exclude";
+  return "";
+}
+
+// ---- format detection and import ----
+function detectFormat(name, text) {
+  const ext = (String(name).match(/\.([a-z0-9]+)$/i) || [])[1];
+  const t = String(text).replace(/^\uFEFF/, "").trimStart();
+  if (ext === "json" || t[0] === "{" || t[0] === "[") return "json";
+  if (ext === "bib" || ext === "bibtex" || /^@[A-Za-z]+\s*[{(]/m.test(t)) return "bibtex";
+  if (ext === "ris" || /^TY\s{1,2}-/m.test(t)) return "ris";
+  if (ext === "csv" || ext === "tsv" || ext === "txt") return "csv";
+  return "";
+}
+function cleanCandidate(c) {
+  const o = {
+    title: String(c.title || "").trim(),
+    authors: Array.isArray(c.authors) ? c.authors.map(String).filter(Boolean) : (c.authors ? String(c.authors).split(/\s*;\s*/) : []),
+    year: c.year == null || c.year === "" ? null : parseYear(c.year),
+    venue: String(c.venue || "").trim(),
+    meta: String(c.meta || "").trim(),
+    doi: normDoi(c.doi),
+    url: safeUrl(c.url),
+    pdf: safeUrl(c.pdf),
+    links: Array.isArray(c.links) ? c.links.filter(l => l && safeUrl(l.url)).map(l => ({ label: String(l.label || l.url), url: safeUrl(l.url) })) : [],
+    abstract: String(c.abstract || "").trim(),
+    summary: String(c.summary || "").trim(),
+    keywords: Array.isArray(c.keywords) ? c.keywords.map(String) : [],
+    relevance: c.relevance == null || c.relevance === "" || !isFinite(Number(c.relevance)) ? null : Number(c.relevance),
+    relevanceNote: String(c.relevanceNote || "").trim(),
+    recommendation: RECS.includes(c.recommendation) ? c.recommendation : normRec(c.recommendation),
+    recommendationLabel: String(c.recommendationLabel || "").trim(),
+    type: String(c.type || "").trim(),
+    section: c.section == null ? "" : String(c.section)
+  };
+  if (c.id) o.id = String(c.id);
+  if (c.bibkey) o.bibkey = String(c.bibkey);
+  o.id = candidateId(o);
+  return o;
+}
+/** Parses one file. Returns {kind:"candidates", project?, sections?, candidates, decisions?} or {kind:"decisions", decisions}. */
+function importText(name, text) {
+  const fmt = detectFormat(name, text);
+  const base = String(name).replace(/\.[^.]+$/, "");
+  if (fmt === "json") {
+    const d = JSON.parse(String(text).replace(/^\uFEFF/, ""));
+    if (d && !Array.isArray(d) && d.decisions && !d.candidates) return { kind: "decisions", decisions: normDecisions(d.decisions), project: d.project || "" };
+    const list = Array.isArray(d) ? d : (d.candidates || []);
+    if (!Array.isArray(list)) throw new Error("JSON has no candidates array");
+    return { kind: "candidates", format: "json", project: Array.isArray(d) ? null : (d.project || null), sections: Array.isArray(d.sections) ? d.sections : [], candidates: list.map(cleanCandidate).filter(c => c.title), decisions: Array.isArray(d) ? {} : normDecisions(d.decisions || {}) };
+  }
+  if (fmt === "bibtex") {
+    const cands = parseBibTeX(text).map(bibToCandidate).map(c => Object.assign(c, { section: base })).map(cleanCandidate).filter(c => c.title);
+    return { kind: "candidates", format: "bibtex", candidates: cands, sections: [], decisions: {} };
+  }
+  if (fmt === "ris") {
+    const cands = parseRIS(text).map(risToCandidate).map(c => Object.assign(c, { section: base })).map(cleanCandidate).filter(c => c.title);
+    return { kind: "candidates", format: "ris", candidates: cands, sections: [], decisions: {} };
+  }
+  if (fmt === "csv") {
+    const rows = parseDelimited(text);
+    const decisions = {};
+    const cands = rows.map(csvToCandidate).map(c => {
+      const extra = { decision: c._decision, note: c._note };
+      delete c._decision; delete c._note;
+      if (!c.section) c.section = base;
+      const cc = cleanCandidate(c);
+      if (extra.decision || extra.note) decisions[cc.id] = { decision: extra.decision || "", note: extra.note || "" };
+      return cc;
+    }).filter(c => c.title);
+    return { kind: "candidates", format: "csv", candidates: cands, sections: [], decisions };
+  }
+  throw new Error("Unknown file format: " + name);
+}
+function normDecisions(obj) {
+  const out = {};
+  if (Array.isArray(obj)) {
+    for (const x of obj) if (x && x.id) out[String(x.id)] = { decision: normDecision(x.decision), note: String(x.note || ""), decidedAt: x.decidedAt || "" };
+    return out;
+  }
+  for (const [id, v] of Object.entries(obj || {})) {
+    if (typeof v === "string") out[id] = { decision: normDecision(v), note: "", decidedAt: "" };
+    else if (v) out[id] = { decision: normDecision(v.decision), note: String(v.note || ""), decidedAt: v.decidedAt || "" };
+  }
+  return out;
+}
+function mergeCandidates(project, parsed) {
+  const idx = new Map(project.candidates.map((c, k) => [c.id, k]));
+  const byTitle = new Map(project.candidates.map((c, k) => [normTitle(c.title), k]));
+  const secIds = new Map(project.sections.map(s => [s.id, s]));
+  const secTitles = new Map(project.sections.map(s => [s.title.toLowerCase(), s]));
+  for (const s of parsed.sections || []) {
+    const title = String(s.title || s.id || "").trim();
+    if (!title) continue;
+    const id = String(s.id || title);
+    if (!secIds.has(id) && !secTitles.has(title.toLowerCase())) {
+      const sec = { id, title, description: String(s.description || "") };
+      project.sections.push(sec); secIds.set(id, sec); secTitles.set(title.toLowerCase(), sec);
+    }
+  }
+  const ensureSection = key => {
+    const k = String(key || "").trim() || "Unsorted";
+    if (secIds.has(k)) return k;
+    const t = secTitles.get(k.toLowerCase());
+    if (t) return t.id;
+    let id = k, n = 2;
+    while (secIds.has(id)) id = k + " (" + n++ + ")";
+    const sec = { id, title: k, description: "" };
+    project.sections.push(sec); secIds.set(id, sec); secTitles.set(k.toLowerCase(), sec);
+    return id;
+  };
+  let added = 0, merged = 0;
+  const idMap = {};
+  for (const c of parsed.candidates) {
+    c.section = ensureSection(c.section);
+    let k = idx.has(c.id) ? idx.get(c.id) : undefined;
+    if (k === undefined && byTitle.has(normTitle(c.title)) && normTitle(c.title).length > 10) k = byTitle.get(normTitle(c.title));
+    if (k !== undefined) {
+      const old = project.candidates[k];
+      for (const [f, v] of Object.entries(c)) {
+        if (f === "id" || f === "section") continue;
+        const empty = old[f] == null || old[f] === "" || (Array.isArray(old[f]) && !old[f].length);
+        if (empty && v != null && v !== "" && !(Array.isArray(v) && !v.length)) old[f] = v;
+      }
+      idMap[c.id] = old.id;
+      merged++;
+    } else {
+      project.candidates.push(c);
+      idx.set(c.id, project.candidates.length - 1);
+      byTitle.set(normTitle(c.title), project.candidates.length - 1);
+      added++;
+    }
+  }
+  let decisionsSet = 0;
+  for (const [id, d] of Object.entries(parsed.decisions || {})) {
+    const target = idMap[id] || id;
+    if (!idx.has(target)) continue;
+    if (d.decision || d.note) {
+      const cur = project.decisions[target] || {};
+      project.decisions[target] = { decision: d.decision || cur.decision || "", note: d.note || cur.note || "", decidedAt: d.decidedAt || cur.decidedAt || "" };
+      decisionsSet++;
+    }
+  }
+  return { added, merged, decisionsSet };
+}
+function applyDecisions(project, decisions) {
+  const ids = new Set(project.candidates.map(c => c.id));
+  let applied = 0, unknown = 0;
+  for (const [id, d] of Object.entries(decisions)) {
+    if (!ids.has(id)) { unknown++; continue; }
+    project.decisions[id] = d; applied++;
+  }
+  return { applied, unknown };
+}
+
+// ---- export ----
+function bibEscape(s) { return String(s || "").replace(/([&%$#_])/g, "\\$1").replace(/[{}]/g, ""); }
+function bibKey(c, used) {
+  const first = (c.authors[0] || c.venue || "anon").split(/[\s,]+/).filter(Boolean);
+  const last = normTitle(c.authors[0] ? (c.authors[0].includes(",") ? first[0] : first[first.length - 1]) : first[0]) || "anon";
+  const word = (c.title.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z]{4,}/) || ["item"])[0];
+  let k = c.bibkey || (last + "_" + word + "_" + (c.year || "nodate")), base = k, n = 1;
+  while (used.has(k)) k = base + "-" + n++;
+  used.add(k);
+  return k;
+}
+function toBibTeX(cands) {
+  const used = new Set();
+  return cands.map(c => {
+    const type = /^(inproceedings|conference|paper-conference|conf|cpaper)$/i.test(c.type) ? "inproceedings" : (/^(book)$/i.test(c.type) ? "book" : (/^(online|misc|elec|web)$/i.test(c.type) ? "misc" : "article"));
+    const f = [["title", "{" + bibEscape(c.title) + "}"]];
+    if (c.authors.length) f.push(["author", c.authors.map(bibEscape).join(" and ")]);
+    if (c.year) f.push(["year", String(c.year)]);
+    if (c.venue) f.push([type === "inproceedings" ? "booktitle" : (type === "article" ? "journal" : "howpublished"), bibEscape(c.venue)]);
+    if (c.doi) f.push(["doi", c.doi]);
+    if (c.url) f.push(["url", c.url]);
+    return "@" + type + "{" + bibKey(c, used) + ",\n" + f.map(([k, v]) => "  " + k + " = {" + v + "}").join(",\n") + "\n}";
+  }).join("\n\n") + "\n";
+}
+function csvCell(v) { const s = String(v == null ? "" : v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function toCSV(project) {
+  const secTitle = new Map(project.sections.map(s => [s.id, s.title]));
+  const head = ["id", "section", "title", "authors", "year", "venue", "doi", "url", "relevance", "recommendation", "decision", "note"];
+  const rows = project.candidates.map(c => {
+    const d = project.decisions[c.id] || {};
+    return [c.id, secTitle.get(c.section) || c.section, c.title, c.authors.join("; "), c.year || "", c.venue, c.doi, c.url, c.relevance == null ? "" : c.relevance, c.recommendation, d.decision || "", d.note || ""];
+  });
+  return [head].concat(rows).map(r => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}
+// ==== PURE-END ====
+
+// ---------------------------------------------------------------- state and storage
+const PREFIX = "literature-screener:";
+let project = null;
+
+function newProject(title) {
+  return { format: FORMAT, project: { id: "p" + Date.now().toString(36), title: title || "Untitled project", description: "", relevanceScale: "" }, sections: [], candidates: [], decisions: {} };
+}
+function listProjects() {
+  try { return JSON.parse(localStorage.getItem(PREFIX + "index") || "[]"); } catch (e) { return []; }
+}
+function saveProject() {
+  try {
+    localStorage.setItem(PREFIX + "project:" + project.project.id, JSON.stringify(project));
+    const idx = listProjects().filter(p => p.id !== project.project.id);
+    idx.unshift({ id: project.project.id, title: project.project.title });
+    localStorage.setItem(PREFIX + "index", JSON.stringify(idx));
+    localStorage.setItem(PREFIX + "current", project.project.id);
+  } catch (e) {
+    say("Could not save in this browser (" + e.message + "). Export the project as a backup.", true);
+  }
+}
+function loadProject(id) {
+  try {
+    const p = JSON.parse(localStorage.getItem(PREFIX + "project:" + id) || "null");
+    if (p && p.project && Array.isArray(p.candidates)) return p;
+  } catch (e) { /* ignore */ }
+  return null;
+}
+
+// ---------------------------------------------------------------- helpers
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== "") e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+}
+function say(text, err) { const m = $("msg"); m.textContent = text; m.classList.toggle("err", !!err); }
+function download(name, text, type) {
+  const a = el("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function slug(s) { return normTitle(s).slice(0, 40) || "project"; }
+function today() { return new Date().toISOString().slice(0, 10); }
+
+// ---------------------------------------------------------------- rendering
+const REC_LABEL = { core: "core", consider: "consider", exclude: "exclude" };
+const DEC_LABEL = { include: "Include", maybe: "Maybe", exclude: "Exclude" };
+
+function matches(c, q) {
+  if (!q) return true;
+  const hay = [c.title, c.authors.join(" "), c.venue, c.meta, c.summary, c.abstract, c.keywords.join(" "), c.relevanceNote, c.year, c.doi].join(" ").toLowerCase();
+  return q.split(/\s+/).every(w => hay.includes(w));
+}
+function render() {
+  $("projTitle").textContent = project.project.title || "Literature Screener";
+  $("projDesc").textContent = project.project.description || "Load your search results, decide include / maybe / exclude, and export the result.";
+  $("scaleView").textContent = project.project.relevanceScale ? "Relevance scale: " + project.project.relevanceScale : "";
+  $("setTitle").value = project.project.title;
+  $("setDesc").value = project.project.description;
+  $("setScale").value = project.project.relevanceScale;
+
+  const sel = $("projectSel");
+  sel.textContent = "";
+  for (const p of listProjects()) sel.append(el("option", { value: p.id, selected: p.id === project.project.id ? "selected" : null }, p.title));
+  if (!sel.options.length) sel.append(el("option", { value: project.project.id }, project.project.title));
+
+  const counts = { include: 0, maybe: 0, exclude: 0, todo: 0 };
+  for (const c of project.candidates) { const d = (project.decisions[c.id] || {}).decision; counts[d || "todo"]++; }
+  const total = project.candidates.length;
+  $("summary").textContent = total
+    ? `${total} candidates · ${counts.include} included · ${counts.maybe} maybe · ${counts.exclude} excluded · ${counts.todo} to screen`
+    : "No candidates yet.";
+  $("drop").hidden = total > 0;
+  $("exampleBtn").hidden = total > 0;
+
+  const q = $("q").value.trim().toLowerCase();
+  const view = $("view").value, rec = $("rec").value, sort = $("sort").value;
+  const shown = project.candidates.filter(c => {
+    const d = (project.decisions[c.id] || {}).decision || "";
+    if (view === "todo" && d) return false;
+    if (["include", "maybe", "exclude"].includes(view) && d !== view) return false;
+    if (rec === "none" ? c.recommendation : (rec && c.recommendation !== rec)) return false;
+    return matches(c, q);
+  });
+
+  const list = $("list");
+  list.textContent = "";
+  if (!total) return;
+  if (!shown.length) { list.append(el("p", { class: "empty" }, view === "todo" && !q && !rec ? "Everything is screened. Switch “Show” to see the decisions, or export them." : "No candidates match the filters.")); return; }
+
+  if (sort === "order") {
+    for (const s of project.sections) {
+      const items = shown.filter(c => c.section === s.id);
+      if (!items.length) continue;
+      list.append(el("h2", null, `${s.title} (${items.length})`));
+      if (s.description) list.append(el("p", { class: "lead" }, s.description));
+      list.append(el("ul", { class: "items" }, items.map(card)));
+    }
+  } else {
+    const key = { relevance: c => -(c.relevance == null ? -1 : c.relevance), year: c => -(c.year || 0), title: c => c.title.toLowerCase() }[sort];
+    const sorted = shown.slice().sort((a, b) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : 0; });
+    list.append(el("ul", { class: "items" }, sorted.map(card)));
+  }
+}
+function card(c) {
+  const d = project.decisions[c.id] || {};
+  const titleNode = safeUrl(c.url) || c.doi
+    ? el("a", { href: c.url || ("https://doi.org/" + c.doi), target: "_blank", rel: "noopener noreferrer" }, c.title)
+    : c.title;
+  const metaParts = [];
+  if (c.authors.length) metaParts.push(c.authors.length > 4 ? c.authors.slice(0, 3).join(", ") + " et al." : c.authors.join(", "));
+  if (c.year) metaParts.push(String(c.year));
+  if (c.venue) metaParts.push(c.venue);
+  if (c.meta) metaParts.push(c.meta);
+  const links = [];
+  if (c.doi) links.push(el("a", { href: "https://doi.org/" + c.doi, target: "_blank", rel: "noopener noreferrer" }, "doi:" + c.doi));
+  if (c.url && !c.doi) links.push(el("a", { href: c.url, target: "_blank", rel: "noopener noreferrer" }, "link"));
+  if (c.pdf) links.push(el("a", { href: c.pdf, target: "_blank", rel: "noopener noreferrer" }, "PDF"));
+  for (const l of c.links) if (!(c.doi && normDoi(l.url) === c.doi)) links.push(el("a", { href: l.url, target: "_blank", rel: "noopener noreferrer" }, l.label));
+
+  const note = el("textarea", { placeholder: "Note / reason (optional)", "aria-label": "Note" });
+  note.value = d.note || "";
+  let t;
+  note.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => setNote(c.id, note.value), 400); });
+
+  const btn = dec => el("button", { type: "button", class: dec + (d.decision === dec ? " on" : ""), "aria-pressed": d.decision === dec ? "true" : "false", onclick: () => decide(c.id, d.decision === dec ? "" : dec) }, DEC_LABEL[dec]);
+  const li = el("li", { class: "item" + (d.decision ? " d-" + d.decision : ""), tabindex: "0", "data-id": c.id },
+    el("div", { class: "title" }, c.recommendation ? el("span", { class: "tag " + c.recommendation }, c.recommendationLabel || REC_LABEL[c.recommendation]) : null, titleNode),
+    metaParts.length ? el("div", { class: "meta" }, metaParts.join(" · ")) : null,
+    c.summary ? el("p", { class: "sum" }, c.summary) : null,
+    c.abstract ? el("details", { class: "abs" }, el("summary", null, "Abstract"), el("p", null, c.abstract)) : null,
+    c.relevance != null || c.relevanceNote ? el("div", { class: "score" }, c.relevance != null ? el("span", { class: "badge" }, "Relevance: " + c.relevance + "/10") : null, c.relevanceNote) : null,
+    c.keywords.length ? el("div", { class: "meta" }, "Keywords: " + c.keywords.join("; ")) : null,
+    links.length ? el("div", { class: "links" }, links) : null,
+    el("div", { class: "actions" }, btn("include"), btn("maybe"), btn("exclude"), note)
+  );
+  li.addEventListener("keydown", e => {
+    if (e.target !== li) return;
+    const m = { "1": "include", "2": "maybe", "3": "exclude", "0": "" };
+    if (e.key in m) { e.preventDefault(); decide(c.id, m[e.key]); }
+  });
+  return li;
+}
+
+// ---------------------------------------------------------------- actions
+function decide(id, decision) {
+  const cur = project.decisions[id] || {};
+  if (!decision && !cur.note) delete project.decisions[id];
+  else project.decisions[id] = { decision, note: cur.note || "", decidedAt: decision ? new Date().toISOString() : "" };
+  saveProject();
+  const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest("li.item");
+  const next = focused && focused.nextElementSibling ? focused.nextElementSibling.getAttribute("data-id") : null;
+  render();
+  const target = next && document.querySelector(`li.item[data-id="${CSS.escape(next)}"]`);
+  if (target) target.focus({ preventScroll: false });
+}
+function setNote(id, text) {
+  const cur = project.decisions[id] || { decision: "", decidedAt: "" };
+  cur.note = text;
+  if (!cur.decision && !text) delete project.decisions[id]; else project.decisions[id] = cur;
+  saveProject();
+}
+async function readFiles(files) {
+  const report = [];
+  for (const f of files) {
+    try {
+      const text = await f.text();
+      const r = importText(f.name, text);
+      if (r.kind === "decisions") {
+        const a = applyDecisions(project, r.decisions);
+        report.push(`${f.name}: ${a.applied} decisions applied` + (a.unknown ? `, ${a.unknown} unknown ids skipped` : ""));
+      } else {
+        if (!project.candidates.length && r.project) {
+          project.project.title = r.project.title || project.project.title;
+          project.project.description = r.project.description || "";
+          project.project.relevanceScale = r.project.relevanceScale || "";
+        }
+        const m = mergeCandidates(project, r);
+        report.push(`${f.name} (${r.format}): ${m.added} added, ${m.merged} duplicates merged` + (m.decisionsSet ? `, ${m.decisionsSet} decisions` : ""));
+      }
+    } catch (e) {
+      report.push(`${f.name}: ${e.message}`);
+    }
+  }
+  saveProject();
+  render();
+  say(report.join(" | "), report.some(x => /error|unknown file|unexpected|no candidates/i.test(x)));
+}
+
+// ---------------------------------------------------------------- example
+const EXAMPLE = {
+  format: FORMAT,
+  project: { title: "Example: LLM-based report checking", description: "Fictional candidates that show the card layout. Delete this project when you start your own.", relevanceScale: "9-10: directly on topic · 7-8: basis of a design decision · 5-6: useful background · 1-4: marginal" },
+  sections: [{ id: "core", title: "1. Report checking" }, { id: "background", title: "2. Background" }],
+  candidates: [
+    { section: "core", recommendation: "core", title: "Example: Checking technical reports with retrieval-augmented language models", authors: ["Jane Doe", "John Roe"], year: 2025, venue: "Example Journal of Software Quality", summary: "Fictional entry. A language model checks a report against retrieved standards and cites its evidence.", relevance: 9, relevanceNote: "Same task as the thesis, different document type.", url: "https://example.org/report-checking" },
+    { section: "core", recommendation: "consider", title: "Example: Can language models score vulnerabilities from text descriptions?", authors: ["Ann Smith"], year: 2024, venue: "Proceedings of an Example Conference", type: "inproceedings", summary: "Fictional entry. Compares model-derived severity vectors with expert ones.", relevance: 7, relevanceNote: "Basis of one checking step." },
+    { section: "background", recommendation: "exclude", title: "Example: Automating offensive security testing with agents", authors: ["Bob Lee"], year: 2023, venue: "Example Preprint Server", summary: "Fictional entry. Out of scope: generates attacks instead of checking reports.", relevance: 3, relevanceNote: "Offensive automation, excluded by the scope." }
+  ]
+};
+
+// ---------------------------------------------------------------- wiring
+function init() {
+  const cur = localStorage.getItem(PREFIX + "current");
+  project = (cur && loadProject(cur)) || (listProjects()[0] && loadProject(listProjects()[0].id)) || newProject();
+  if (!listProjects().length) saveProject();
+
+  $("loadBtn").onclick = () => $("fileInput").click();
+  $("fileInput").onchange = e => { readFiles([...e.target.files]); e.target.value = ""; };
+  $("exampleBtn").onclick = () => {
+    const r = { project: EXAMPLE.project, sections: EXAMPLE.sections, candidates: EXAMPLE.candidates.map(cleanCandidate), decisions: {} };
+    project.project.title = EXAMPLE.project.title; project.project.description = EXAMPLE.project.description; project.project.relevanceScale = EXAMPLE.project.relevanceScale;
+    mergeCandidates(project, r); saveProject(); render(); say("Example loaded.");
+  };
+  $("exportSel").onchange = e => {
+    const v = e.target.value; e.target.value = "";
+    if (!v) return;
+    const name = slug(project.project.title) + "_" + today();
+    if (v === "project") download(name + ".screener.json", JSON.stringify(project, null, 2), "application/json");
+    if (v === "decisions") download(name + ".decisions.json", JSON.stringify({ format: DECISIONS_FORMAT, project: project.project.id, exportedAt: new Date().toISOString(), decisions: project.decisions }, null, 2), "application/json");
+    const pick = ok => project.candidates.filter(c => ok.includes((project.decisions[c.id] || {}).decision));
+    if (v === "bib-include") download(name + ".included.bib", toBibTeX(pick(["include"])), "application/x-bibtex");
+    if (v === "bib-maybe") download(name + ".included-maybe.bib", toBibTeX(pick(["include", "maybe"])), "application/x-bibtex");
+    if (v === "csv") download(name + ".csv", "\uFEFF" + toCSV(project), "text/csv");
+  };
+  for (const id of ["q", "view", "rec", "sort"]) $(id).addEventListener(id === "q" ? "input" : "change", render);
+  $("projectSel").onchange = e => { const p = loadProject(e.target.value); if (p) { project = p; saveProject(); render(); say(""); } };
+  $("newProject").onclick = () => { project = newProject(); saveProject(); render(); $("settings").open = true; $("setTitle").focus(); say("New empty project. Give it a title, then load candidates."); };
+  $("deleteProject").onclick = () => {
+    if (!confirm(`Delete “${project.project.title}” and all its decisions from this browser? Export it first if you need it.`)) return;
+    localStorage.removeItem(PREFIX + "project:" + project.project.id);
+    localStorage.setItem(PREFIX + "index", JSON.stringify(listProjects().filter(p => p.id !== project.project.id)));
+    const rest = listProjects();
+    project = (rest[0] && loadProject(rest[0].id)) || newProject();
+    saveProject(); render(); say("Project deleted.");
+  };
+  const bindSetting = (inputId, field) => $(inputId).addEventListener("change", e => { project.project[field] = e.target.value.trim(); saveProject(); render(); });
+  bindSetting("setTitle", "title"); bindSetting("setDesc", "description"); bindSetting("setScale", "relevanceScale");
+
+  const drop = document.documentElement;
+  drop.addEventListener("dragover", e => { e.preventDefault(); $("drop").classList.add("over"); });
+  drop.addEventListener("dragleave", e => { if (!e.relatedTarget) $("drop").classList.remove("over"); });
+  drop.addEventListener("drop", e => { e.preventDefault(); $("drop").classList.remove("over"); if (e.dataTransfer.files.length) readFiles([...e.dataTransfer.files]); });
+  render();
+}
+init();
+</script>
+</body>
+</html>

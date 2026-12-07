@@ -1,0 +1,17 @@
+TY  - JOUR
+TI  - Example: Checking technical reports with retrieval-augmented language models
+AU  - Doe, Jane
+AU  - Roe, John
+PY  - 2025
+T2  - Example Journal of Software Quality
+DO  - https://doi.org/10.0000/EXAMPLE.0001
+AB  - Fictional abstract.
+ER  - 
+
+TY  - CONF
+TI  - Example: Evaluating language-model judges
+AU  - Kim, Lee
+PY  - 2023///
+T2  - Example Workshop
+UR  - https://example.org/judges
+ER  - 
