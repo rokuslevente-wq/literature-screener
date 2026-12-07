@@ -1,52 +1,633 @@
 {
   "format": "literature-screener/1",
   "project": {
-    "title": "Example: LLM-based report checking",
-    "description": "Fictional candidates that show the file format. Replace them with your own.",
-    "relevanceScale": "9-10: directly on topic · 7-8: basis of a design decision · 5-6: useful background · 1-4: marginal"
+    "id": "example",
+    "title": "Example: language models for checking security reports",
+    "description": "30 fictional candidates (authors, venues and DOIs with the 10.5555 test prefix are invented) to try the tool. Load it again at any time to reset it; your own projects are not touched.",
+    "relevanceScale": "9-10: directly on topic · 7-8: basis of a design decision · 5-6: useful background · 1-4: marginal or out of scope"
   },
   "sections": [
-    { "id": "core", "title": "1. Report checking" },
-    { "id": "background", "title": "2. Background", "description": "Methods from neighbouring fields." }
+    {
+      "id": "checking",
+      "title": "1. Automated checking of technical reports",
+      "description": "Language models that review or verify finished documents."
+    },
+    {
+      "id": "judge",
+      "title": "2. LLM-as-a-judge and evaluation",
+      "description": "How reliable model-based judges are, and how to measure them."
+    },
+    {
+      "id": "rag",
+      "title": "3. Retrieval-augmented generation",
+      "description": "Grounding model output in external sources."
+    },
+    {
+      "id": "severity",
+      "title": "4. Vulnerability severity and scoring",
+      "description": "Scoring and classifying vulnerabilities with models."
+    },
+    {
+      "id": "background",
+      "title": "5. Background and out-of-scope work",
+      "description": "Neighbouring fields; most items here are expected to be excluded."
+    }
   ],
   "candidates": [
     {
-      "section": "core",
+      "section": "checking",
       "recommendation": "core",
-      "title": "Example: Checking technical reports with retrieval-augmented language models",
-      "authors": ["Jane Doe", "John Roe"],
-      "year": 2025,
-      "venue": "Example Journal of Software Quality",
-      "doi": "",
-      "url": "https://example.org/report-checking",
-      "summary": "Fictional entry. A language model checks a report against retrieved standards and cites its evidence.",
-      "abstract": "",
-      "keywords": ["retrieval-augmented generation", "quality assurance"],
-      "relevance": 9,
-      "relevanceNote": "Same task as the thesis, different document type."
+      "title": "Checking penetration test reports with retrieval-augmented language models",
+      "authors": [
+        "Mira Halden",
+        "Tomas Ekberg"
+      ],
+      "year": 2026,
+      "venue": "Example Journal of Security Engineering",
+      "type": "article",
+      "summary": "Fictional entry. A pipeline checks finished penetration test reports against retrieved standards and flags inconsistent findings. On 40 reports it finds 71% of the issues marked by human reviewers.",
+      "keywords": [
+        "report review",
+        "RAG",
+        "quality assurance"
+      ],
+      "relevance": 10,
+      "relevanceNote": "Same task as the research question, measured on real reports.",
+      "url": "https://example.org/checking-penetration-test-reports-with-retrieval-augmented",
+      "doi": "10.5555/example.0001"
     },
     {
-      "section": "core",
-      "recommendation": "consider",
-      "title": "Example: Can language models score vulnerabilities from text descriptions?",
-      "authors": ["Ann Smith"],
-      "year": 2024,
-      "venue": "Proceedings of an Example Conference",
+      "section": "checking",
+      "recommendation": "core",
+      "title": "Consistency checks between executive summaries and findings in audit reports",
+      "authors": [
+        "Lena Varga"
+      ],
+      "year": 2025,
+      "venue": "Proceedings of the Example Conference on Software Quality",
       "type": "inproceedings",
-      "summary": "Fictional entry. Compares model-derived severity vectors with expert ones.",
+      "summary": "Fictional entry. Compares the counts and severities stated in the summary with the finding tables. A small model extracts the values, a rule engine compares them.",
+      "keywords": [
+        "consistency",
+        "document audit"
+      ],
+      "relevance": 9,
+      "relevanceNote": "Basis of the consistency check.",
+      "url": "https://example.org/consistency-checks-between-executive-summaries-and"
+    },
+    {
+      "section": "checking",
+      "recommendation": "core",
+      "title": "Code owns the facts: hybrid rule and model pipelines for security reporting",
+      "authors": [
+        "Kenji Arai",
+        "Sofia Brandt",
+        "Noah Patel"
+      ],
+      "year": 2026,
+      "venue": "Example Transactions on Dependable Systems",
+      "type": "article",
+      "summary": "Fictional entry. Daily security reports are generated with deterministic code for every number and a model for the prose. Hallucinated numbers drop to zero.",
+      "keywords": [
+        "hybrid pipeline",
+        "security operations"
+      ],
+      "relevance": 9,
+      "relevanceNote": "Supports the hybrid design: numbers from code, text from the model.",
+      "url": "https://example.org/code-owns-the-facts-hybrid-rule",
+      "doi": "10.5555/example.0003"
+    },
+    {
+      "section": "checking",
+      "recommendation": "consider",
+      "title": "Reviewing safety assurance cases with language models",
+      "authors": [
+        "Pia Lund",
+        "Omar Haddad"
+      ],
+      "year": 2026,
+      "venue": "Example Journal of Systems and Software",
+      "type": "article",
+      "summary": "Fictional entry. A model reviews structured safety arguments for missing evidence. Agreement with experts is moderate; the authors keep a human in the loop.",
+      "keywords": [
+        "assurance case",
+        "review"
+      ],
+      "relevance": 8,
+      "relevanceNote": "Close analogy in another document type.",
+      "url": "https://example.org/reviewing-safety-assurance-cases-with-language"
+    },
+    {
+      "section": "checking",
+      "recommendation": "consider",
+      "title": "Automated completeness checks for compliance documentation",
+      "authors": [
+        "Daniel Moreau"
+      ],
+      "year": 2024,
+      "venue": "Example Workshop on Requirements Engineering",
+      "type": "inproceedings",
+      "summary": "Fictional entry. Rule-based detection of missing mandatory sections in compliance documents, with a small model to classify free-text sections.",
+      "keywords": [
+        "completeness",
+        "compliance"
+      ],
       "relevance": 7,
-      "relevanceNote": "Basis of one checking step."
+      "relevanceNote": "Completeness rules can be reused for mandatory report sections.",
+      "url": "https://example.org/automated-completeness-checks-for-compliance-documentation"
+    },
+    {
+      "section": "checking",
+      "recommendation": "consider",
+      "title": "Proofreading technical English with open-source grammar engines",
+      "authors": [
+        "Eva Kowalska",
+        "Liam Byrne"
+      ],
+      "year": 2023,
+      "venue": "Example Language Technology Review",
+      "type": "article",
+      "summary": "Fictional entry. Compares open-source grammar checkers on technical writing. Domain terms cause most false alarms.",
+      "keywords": [
+        "grammar checking",
+        "technical writing"
+      ],
+      "relevance": 6,
+      "relevanceNote": "Background for the language check.",
+      "url": "https://example.org/proofreading-technical-english-with-open-source-grammar"
+    },
+    {
+      "section": "judge",
+      "recommendation": "core",
+      "title": "How far can we trust language-model judges? A robustness study",
+      "authors": [
+        "Ines Carvalho",
+        "Victor Hale"
+      ],
+      "year": 2026,
+      "venue": "Example Transactions on Information Security",
+      "type": "article",
+      "summary": "Fictional entry. Tests 12 judge models against 15 manipulation methods. Prompt injection in the judged text changes the verdict in up to 40% of cases.",
+      "keywords": [
+        "LLM-as-a-judge",
+        "robustness",
+        "prompt injection"
+      ],
+      "relevance": 9,
+      "relevanceNote": "Directly informs the evaluation design.",
+      "url": "https://example.org/how-far-can-we-trust-language-model",
+      "doi": "10.5555/example.0007"
+    },
+    {
+      "section": "judge",
+      "recommendation": "core",
+      "title": "Position and verbosity bias in pairwise model evaluation",
+      "authors": [
+        "Ruth Abebe"
+      ],
+      "year": 2025,
+      "venue": "Findings of an Example Computational Linguistics Conference",
+      "type": "inproceedings",
+      "summary": "Fictional entry. Judges prefer the first answer and longer answers. Swapping positions and length-normalising reduce the bias.",
+      "keywords": [
+        "bias",
+        "evaluation"
+      ],
+      "relevance": 8,
+      "relevanceNote": "Biases to control in the measurement.",
+      "url": "https://example.org/position-and-verbosity-bias-in-pairwise"
+    },
+    {
+      "section": "judge",
+      "recommendation": "consider",
+      "title": "Model choice changes the verdict: inconsistency across judge models",
+      "authors": [
+        "Hugo Lindqvist",
+        "Mei Tanaka"
+      ],
+      "year": 2025,
+      "venue": "Example Journal of AI Evaluation",
+      "type": "article",
+      "summary": "Fictional entry. The same content gets different labels from different providers' models, even at temperature zero.",
+      "keywords": [
+        "model selection",
+        "consistency"
+      ],
+      "relevance": 7,
+      "relevanceNote": "Argument for fixing and reporting the model version.",
+      "url": "https://example.org/model-choice-changes-the-verdict-inconsistency"
+    },
+    {
+      "section": "judge",
+      "recommendation": "consider",
+      "title": "Measuring agreement between human reviewers and automated checkers",
+      "authors": [
+        "Grace Osei"
+      ],
+      "year": 2024,
+      "venue": "Example Methods in Empirical Software Engineering",
+      "type": "article",
+      "summary": "Fictional entry. Recommends precision, recall and Cohen's kappa together; a single accuracy number hides systematic misses.",
+      "keywords": [
+        "agreement",
+        "metrics"
+      ],
+      "relevance": 7,
+      "relevanceNote": "Agreement metrics for the evaluation chapter.",
+      "url": "https://example.org/measuring-agreement-between-human-reviewers-and"
+    },
+    {
+      "section": "judge",
+      "recommendation": "exclude",
+      "title": "Language models as essay graders in secondary schools",
+      "authors": [
+        "Paul Weber"
+      ],
+      "year": 2023,
+      "venue": "Example Education Technology Letters",
+      "type": "article",
+      "summary": "Fictional entry. Grades student essays with a model and compares with teachers. Useful only as distant background.",
+      "keywords": [
+        "education",
+        "grading"
+      ],
+      "relevance": 4,
+      "relevanceNote": "Different domain and document type.",
+      "url": "https://example.org/language-models-as-essay-graders-in"
+    },
+    {
+      "section": "rag",
+      "recommendation": "core",
+      "title": "Retrieval-augmented generation for knowledge-intensive tasks: a reproducible baseline",
+      "authors": [
+        "Alice Monroe",
+        "Ben Okafor"
+      ],
+      "year": 2024,
+      "venue": "Proceedings of an Example Machine Learning Conference",
+      "type": "inproceedings",
+      "summary": "Fictional entry. Re-implements the classic retrieve-then-generate setup and shows which retrieval settings matter most.",
+      "keywords": [
+        "RAG",
+        "baseline"
+      ],
+      "relevance": 8,
+      "relevanceNote": "Method baseline for the knowledge base.",
+      "url": "https://example.org/retrieval-augmented-generation-for-knowledge-intensive-tasks-a",
+      "doi": "10.5555/example.0012"
+    },
+    {
+      "section": "rag",
+      "recommendation": "core",
+      "title": "Keyword or embeddings? Retrieval choices for exact technical identifiers",
+      "authors": [
+        "Sanjay Rao"
+      ],
+      "year": 2025,
+      "venue": "Example Information Retrieval Journal",
+      "type": "article",
+      "summary": "Fictional entry. On queries with product names and identifiers, keyword search beats dense retrieval; hybrid retrieval wins overall.",
+      "keywords": [
+        "BM25",
+        "dense retrieval",
+        "identifiers"
+      ],
+      "relevance": 8,
+      "relevanceNote": "Supports starting with keyword search.",
+      "url": "https://example.org/keyword-or-embeddings-retrieval-choices-for"
+    },
+    {
+      "section": "rag",
+      "recommendation": "consider",
+      "title": "Citations that check out: verifying quoted evidence in generated answers",
+      "authors": [
+        "Nora Feld",
+        "Ivan Petrov"
+      ],
+      "year": 2026,
+      "venue": "Example Conference on Trustworthy AI",
+      "type": "inproceedings",
+      "summary": "Fictional entry. Generated answers must quote their source; a string-matching step rejects quotes not found in the source. Unsupported claims fall by two thirds.",
+      "keywords": [
+        "citation",
+        "grounding"
+      ],
+      "relevance": 8,
+      "relevanceNote": "Basis of the quote-matching step.",
+      "url": "https://example.org/citations-that-check-out-verifying-quoted"
+    },
+    {
+      "section": "rag",
+      "recommendation": "consider",
+      "title": "A survey of modular retrieval-augmented generation",
+      "authors": [
+        "Chen Wei",
+        "Laura Rossi",
+        "Ahmed Nasser",
+        "Jonas Berg",
+        "Yuki Sato"
+      ],
+      "year": 2024,
+      "venue": "Example Computing Surveys",
+      "type": "article",
+      "summary": "Fictional entry. Classifies RAG systems from naive to modular designs and lists open evaluation problems.",
+      "keywords": [
+        "survey",
+        "modular RAG"
+      ],
+      "relevance": 6,
+      "relevanceNote": "Overview for the background chapter.",
+      "url": "https://example.org/a-survey-of-modular-retrieval-augmented-generation",
+      "doi": "10.5555/example.0015"
+    },
+    {
+      "section": "rag",
+      "recommendation": "exclude",
+      "title": "Retrieval-augmented chatbots for customer support",
+      "authors": [
+        "Marco Bianchi"
+      ],
+      "year": 2023,
+      "venue": "Example Industry Track Proceedings",
+      "type": "inproceedings",
+      "summary": "Fictional entry. Deploys a support chatbot with retrieval and reports customer satisfaction.",
+      "keywords": [
+        "chatbot",
+        "customer support"
+      ],
+      "relevance": 3,
+      "relevanceNote": "Different goal: answering customers, not checking documents.",
+      "url": "https://example.org/retrieval-augmented-chatbots-for-customer-support"
+    },
+    {
+      "section": "severity",
+      "recommendation": "core",
+      "title": "From description to score: can language models derive severity vectors?",
+      "authors": [
+        "Hanna Kerr",
+        "Diego Alvarez"
+      ],
+      "year": 2026,
+      "venue": "Proceedings of an Example Symposium on Applied Computing",
+      "type": "inproceedings",
+      "summary": "Fictional entry. Models derive severity vectors from vulnerability descriptions. Attack vector is reliable, attack complexity is not; vague descriptions cause most errors.",
+      "keywords": [
+        "CVSS",
+        "severity"
+      ],
+      "relevance": 9,
+      "relevanceNote": "Basis of the severity check.",
+      "url": "https://example.org/from-description-to-score-can-language",
+      "doi": "10.5555/example.0017"
+    },
+    {
+      "section": "severity",
+      "recommendation": "core",
+      "title": "Classifying vulnerabilities with language models: a comparison with expert ratings",
+      "authors": [
+        "Felix Hartmann"
+      ],
+      "year": 2025,
+      "venue": "Example Symposium on Computers and Communications",
+      "type": "inproceedings",
+      "summary": "Fictional entry. Compares model-assigned weakness classes and scores with expert ratings across 2,000 records.",
+      "keywords": [
+        "CWE",
+        "classification"
+      ],
+      "relevance": 8,
+      "relevanceNote": "Second data point for severity accuracy.",
+      "url": "https://example.org/classifying-vulnerabilities-with-language-models-a"
+    },
+    {
+      "section": "severity",
+      "recommendation": "consider",
+      "title": "Severity scoring versions in practice: a measurement study",
+      "authors": [
+        "Olga Ivanova",
+        "Sam Carter"
+      ],
+      "year": 2024,
+      "venue": "Example Journal of Cybersecurity Practice",
+      "type": "article",
+      "summary": "Fictional entry. Many records still carry only the older scoring version; mixing versions in one report is common.",
+      "keywords": [
+        "CVSS versions",
+        "measurement"
+      ],
+      "relevance": 6,
+      "relevanceNote": "Shows why both scoring versions must be handled.",
+      "url": "https://example.org/severity-scoring-versions-in-practice-a"
+    },
+    {
+      "section": "severity",
+      "recommendation": "exclude",
+      "title": "Predicting exploit release dates with gradient boosting",
+      "authors": [
+        "Tariq Malik"
+      ],
+      "year": 2023,
+      "venue": "Example Data Mining Letters",
+      "type": "article",
+      "summary": "Fictional entry. Trains a classifier on public records to predict when an exploit will appear.",
+      "keywords": [
+        "exploit prediction"
+      ],
+      "relevance": 4,
+      "relevanceNote": "Predicts exploitation, does not check reports.",
+      "url": "https://example.org/predicting-exploit-release-dates-with-gradient"
+    },
+    {
+      "section": "background",
+      "recommendation": "consider",
+      "title": "Human-in-the-loop review workflows for AI-assisted writing",
+      "authors": [
+        "Clara Nyström"
+      ],
+      "year": 2025,
+      "venue": "Example Human Factors Journal",
+      "type": "article",
+      "summary": "Fictional entry. Reviewers accept AI suggestions more often when each suggestion cites its evidence.",
+      "keywords": [
+        "human-in-the-loop",
+        "review"
+      ],
+      "relevance": 6,
+      "relevanceNote": "Background for keeping the final decision with the reviewer.",
+      "url": "https://example.org/human-in-the-loop-review-workflows-for-ai-assisted-writing"
+    },
+    {
+      "section": "background",
+      "recommendation": "consider",
+      "title": "Prompt injection through processed documents: a threat model",
+      "authors": [
+        "Arjun Mehta",
+        "Lea Fischer"
+      ],
+      "year": 2025,
+      "venue": "Example Security and Privacy Workshop",
+      "type": "inproceedings",
+      "summary": "Fictional entry. Instructions hidden in processed documents redirect agents. Separating data from instructions and validating outputs reduce the risk.",
+      "keywords": [
+        "prompt injection",
+        "threat model"
+      ],
+      "relevance": 7,
+      "relevanceNote": "Threat model for untrusted report content.",
+      "url": "https://example.org/prompt-injection-through-processed-documents-a"
     },
     {
       "section": "background",
       "recommendation": "exclude",
-      "title": "Example: Automating offensive security testing with agents",
-      "authors": ["Bob Lee"],
-      "year": 2023,
+      "title": "Autonomous agents for offensive penetration testing",
+      "authors": [
+        "Rick Mason"
+      ],
+      "year": 2025,
       "venue": "Example Preprint Server",
-      "summary": "Fictional entry. Out of scope: generates attacks instead of checking reports.",
+      "type": "misc",
+      "summary": "Fictional entry. An agent plans and runs attacks against test networks. Out of scope: generates findings instead of checking reports.",
+      "keywords": [
+        "offensive security",
+        "agents"
+      ],
       "relevance": 3,
-      "relevanceNote": "Offensive automation, excluded by the scope."
+      "relevanceNote": "Offensive automation is out of scope.",
+      "url": "https://example.org/autonomous-agents-for-offensive-penetration-testing"
+    },
+    {
+      "section": "background",
+      "recommendation": "exclude",
+      "title": "Generating exploit code with large language models",
+      "authors": [
+        "Yara Costa"
+      ],
+      "year": 2024,
+      "venue": "Example Preprint Server",
+      "type": "misc",
+      "summary": "Fictional entry. Evaluates how often models produce working exploit code for known vulnerabilities.",
+      "keywords": [
+        "exploit generation"
+      ],
+      "relevance": 2,
+      "relevanceNote": "Offensive use of models, out of scope.",
+      "url": "https://example.org/generating-exploit-code-with-large-language"
+    },
+    {
+      "section": "background",
+      "recommendation": "exclude",
+      "title": "Fine-tuning small models for log anomaly detection",
+      "authors": [
+        "Erik Sandberg"
+      ],
+      "year": 2024,
+      "venue": "Example Journal of Network Operations",
+      "type": "article",
+      "summary": "Fictional entry. Fine-tunes a small model on system logs and reports anomaly detection scores.",
+      "keywords": [
+        "logs",
+        "anomaly detection"
+      ],
+      "relevance": 3,
+      "relevanceNote": "Different task and data.",
+      "url": "https://example.org/fine-tuning-small-models-for-log-anomaly"
+    },
+    {
+      "section": "background",
+      "recommendation": "consider",
+      "title": "Data protection when sending documents to hosted language models",
+      "authors": [
+        "Fatima Zahra",
+        "Oliver Grant"
+      ],
+      "year": 2026,
+      "venue": "Example Privacy Engineering Review",
+      "type": "article",
+      "summary": "Fictional entry. Compares masking, regional endpoints and contractual guarantees for sending confidential documents to hosted models.",
+      "keywords": [
+        "privacy",
+        "masking"
+      ],
+      "relevance": 6,
+      "relevanceNote": "Background for masking and data residency.",
+      "url": "https://example.org/data-protection-when-sending-documents-to"
+    },
+    {
+      "section": "background",
+      "recommendation": "exclude",
+      "title": "Language models for automatic code repair",
+      "authors": [
+        "Sven Holm"
+      ],
+      "year": 2023,
+      "venue": "Example Software Maintenance Conference",
+      "type": "inproceedings",
+      "summary": "Fictional entry. Repairs failing unit tests with generated patches.",
+      "keywords": [
+        "program repair"
+      ],
+      "relevance": 3,
+      "relevanceNote": "Code generation and repair are excluded.",
+      "url": "https://example.org/language-models-for-automatic-code-repair"
+    },
+    {
+      "section": "background",
+      "recommendation": "consider",
+      "title": "Design science research in information systems: a practical guide",
+      "authors": [
+        "Monika Strauss"
+      ],
+      "year": 2022,
+      "venue": "Example Information Systems Press",
+      "type": "book",
+      "summary": "Fictional entry. Explains how to build and evaluate an artefact as a research contribution.",
+      "keywords": [
+        "methodology",
+        "design science"
+      ],
+      "relevance": 5,
+      "relevanceNote": "Methodology background.",
+      "url": "https://example.org/design-science-research-in-information-systems"
+    },
+    {
+      "section": "checking",
+      "recommendation": "consider",
+      "title": "Reviewing bug bounty submissions with language models: why reports get rejected",
+      "authors": [
+        "Jun Park",
+        "Elena Sokolova"
+      ],
+      "year": 2025,
+      "venue": "Example Conference on Big Data",
+      "type": "inproceedings",
+      "summary": "Fictional entry. A model predicts whether a bug bounty submission is valid and explains common rejection reasons.",
+      "keywords": [
+        "bug bounty",
+        "report validity"
+      ],
+      "relevance": 7,
+      "relevanceNote": "Single-question review of security reports.",
+      "url": "https://example.org/reviewing-bug-bounty-submissions-with-language"
+    },
+    {
+      "section": "judge",
+      "recommendation": "consider",
+      "title": "Overcorrection: language-model reviewers reject correct work",
+      "authors": [
+        "Amir Saleh"
+      ],
+      "year": 2026,
+      "venue": "Example Automated Software Engineering Journal",
+      "type": "article",
+      "summary": "Fictional entry. Reviewers flag correct code as faulty, especially with long explanation-heavy prompts; a validation filter helps.",
+      "keywords": [
+        "false positives",
+        "review"
+      ],
+      "relevance": 7,
+      "relevanceNote": "Warns against false alarms in automated review.",
+      "url": "https://example.org/overcorrection-language-model-reviewers-reject-correct-work",
+      "doi": "10.5555/example.0030"
     }
   ],
   "decisions": {}

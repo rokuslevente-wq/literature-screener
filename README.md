@@ -16,7 +16,7 @@ No installation, no server, no account: open `index.html` in a browser (or use t
 
 ## Quick start
 
-1. Open `index.html` and press **Load example** to see how it works, or **New project**.
+1. Open `index.html` and press **Load example** to try it on 30 fictional candidates, or start a **New project**. The example is a separate project: loading it again resets it to its initial state, and your own projects are not touched.
 2. Export your search results from the database or reference manager (BibTeX, RIS or CSV) and drop the files on the page.
 3. Screen the cards. Decisions are saved in the browser as you go.
 4. Use **Export… → Project with decisions (JSON)** as a backup, or to continue on another computer. Browser storage is tied to the browser and, for local files, to the file path.
@@ -25,7 +25,7 @@ No installation, no server, no account: open `index.html` in a browser (or use t
 
 ### JSON (recommended when you prepare candidates yourself)
 
-See [`examples/example-candidates.json`](examples/example-candidates.json).
+See [`examples/example-candidates.json`](examples/example-candidates.json) (the same 30 fictional candidates as the **Load example** button; the DOIs use the `10.5555` test prefix and do not resolve).
 
 ```json
 {
